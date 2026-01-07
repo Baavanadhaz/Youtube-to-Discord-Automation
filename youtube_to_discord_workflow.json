@@ -1,0 +1,84 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        }
+      },
+      "id": "Cron Trigger",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search?key=AIzaSyDkJriKM0ZMjKsiFpu8Fz2MzW3EBeS8Euc&channelId=UCwr-evhuzGZgDFrq_1pLt_A&part=snippet,id&order=date&maxResults=1",
+        "responseFormat": "json"
+      },
+      "id": "HTTP Request",
+      "name": "Check Latest Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://discordapp.com/api/webhooks/1399599280993337474/ld478dxGNe6C57XyIPpM2TMBpDkZR6L5eII3dmYXuPfgTSXIxGhAgBj6Oqsy-lR2RkQx",
+        "method": "POST",
+        "responseFormat": "json",
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "content",
+              "value": "\ud83c\udfa5 New video uploaded: {{$json[\"items\"][0][\"snippet\"][\"title\"]}} \nWatch: https://www.youtube.com/watch?v={{$json[\"items\"][0][\"id\"][\"videoId\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "Discord Webhook",
+      "name": "Send to Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Check Latest Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Latest Video": {
+      "main": [
+        [
+          {
+            "node": "Send to Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
